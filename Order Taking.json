@@ -1,0 +1,142 @@
+{
+  "name": "Order Taking",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -656,
+        -224
+      ],
+      "id": "cce52026-b5b4-42ac-94d6-9430a07262fd",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1z29i6Mb227PYNUeUnWLEee9pbpG9cdVUg4m6go-rbbY",
+          "mode": "list",
+          "cachedResultName": "Order taking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z29i6Mb227PYNUeUnWLEee9pbpG9cdVUg4m6go-rbbY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z29i6Mb227PYNUeUnWLEee9pbpG9cdVUg4m6go-rbbY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Customer Name"
+          ],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        -224
+      ],
+      "id": "e074d75d-86dd-40c2-9a5e-60ec1c6e693f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "u20rPXmH63J4VpI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "talhasooba123@gmail.com",
+        "subject": "New Order Received",
+        "message": "New order has been received ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        -224
+      ],
+      "id": "c3ef0832-9f82-48b1-8523-38b4c40a642c",
+      "name": "Send a message",
+      "webhookId": "d6b6365e-8d4d-441a-8198-9d09158c37da",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yQ8iGprFvyADJd3q",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "85a05c3b-d820-4bbd-b78c-a0336f90fec5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28da08bb9f5ce45d30c9e2cb6ee1fdd3b0a4aa8c6c688948b7958eddf8b9563e"
+  },
+  "id": "6ZZADY9VWVCS8W2O",
+  "tags": []
+}
