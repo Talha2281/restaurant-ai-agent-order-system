@@ -2,7 +2,7 @@
 
 This repository contains the complete workflow setup, configuration files, and documentation for a fully automated Restaurant AI Agent, built using N8N.  
 The system answers customer queries, provides restaurant information, and collects structured food orders — all integrated directly with Google Sheets.
-
+Watch video here : https://docs.google.com/videos/d/1ypnaeAa0vTmHTdK5hj8eK3uB7z4CJvylSPTI3TWRois/edit?usp=sharing
 
 🚀 Features
 
