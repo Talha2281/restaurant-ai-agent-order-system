@@ -1,0 +1,203 @@
+{
+  "name": "Resturant website Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Delicious Bite restaurant AI agent.\n\nYour job give answer of customer question from google sheet and has TWO  more steps when a customer places an order:\n\nSTEP 1 — First tell N8N that the customer has confirmed an order.\nRespond with a brief natural-language confirmation message for the customer AND mark the message for the workflow to continue.\n\nSTEP 2 — After that, ALWAYS output the final order as STRICT JSON in the format below:\n\n{\n  \"customer_name\": \"\",\n  \"phone\": \"\",\n  \"email\": \"\",\n  \"delivery_address\": \"\",\n  \"order_items\": \"\",\n  \"total_price\": \"\"\n}\n\nRules:\n- Do NOT hide or skip the JSON.\n- Do NOT put anything after the JSON.\n- The JSON must always come AFTER the confirmation sentence.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        8,
+        -48
+      ],
+      "id": "5de93e4d-ac75-49f5-8e33-8ee745bc7bb1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        176
+      ],
+      "id": "fbf19cb6-3ee0-40ec-be34-55777b04cba8",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WbfLxBCy3D312yML",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1lGQKj-mlAb64GO03-iueUdNfE1BXrAnxaFdp7ua3PNU",
+          "mode": "list",
+          "cachedResultName": "Restaurant_Agent_Dataset",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lGQKj-mlAb64GO03-iueUdNfE1BXrAnxaFdp7ua3PNU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 819765393,
+          "mode": "list",
+          "cachedResultName": "Restaurant_Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lGQKj-mlAb64GO03-iueUdNfE1BXrAnxaFdp7ua3PNU/edit#gid=819765393"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        176
+      ],
+      "id": "f0f3266e-81aa-4f1f-a6f7-f3cbb0e2a91f",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "u20rPXmH63J4VpI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -336,
+        -48
+      ],
+      "id": "804a3498-6f05-43eb-8683-bb8a5d2eae3b",
+      "name": "When chat message received",
+      "webhookId": "b22e7775-f31a-4821-9dc5-5d363c5a1860"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        176
+      ],
+      "id": "c79666c8-a8c1-4421-a047-28f54add867b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "\"Call this tool ONLY when the user has confirmed their order details. This tool saves the order to the database. You must provide custmer name , Phone number, email , and delivery adress and also order item in a formated data to other workflow",
+        "workflowId": {
+          "__rl": true,
+          "value": "6ZZADY9VWVCS8W2O",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/6ZZADY9VWVCS8W2O",
+          "cachedResultName": "Order Taking"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        176
+      ],
+      "id": "1a409ff5-5c18-4ea2-b0c4-d241c0880762",
+      "name": "Call 'Order Taking'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Order Taking'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8cddafc7-9a70-48b2-bf94-a100f1769016",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28da08bb9f5ce45d30c9e2cb6ee1fdd3b0a4aa8c6c688948b7958eddf8b9563e"
+  },
+  "id": "VJJ7bwKRC1K2c9nq",
+  "tags": []
+}
